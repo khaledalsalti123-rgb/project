@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحليل الاستبيان: الوعي بالكورتيزون ومخاطره وعلاقته بهشاشة العظام</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c5e92;
+            --secondary-color: #4a8cbf;
+            --accent-color: #f0b341;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --text-color: #333;
+            --border-radius: 8px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .info-box {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-right: 5px solid var(--primary-color);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        h3 {
+            color: var(--secondary-color);
+            margin: 15px 0 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 16px;
+            color: var(--dark-color);
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-box {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .key-findings {
+            background-color: #e8f4fc;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border-right: 5px solid var(--accent-color);
+        }
+        
+        .finding-item {
+            margin-bottom: 15px;
+            padding-right: 15px;
+            position: relative;
+        }
+        
+        .finding-item:before {
+            content: "•";
+            color: var(--accent-color);
+            font-size: 24px;
+            position: absolute;
+            right: 0;
+            top: -3px;
+        }
+        
+        .highlight {
+            background-color: rgba(240, 179, 65, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .conclusion {
+            background-color: #f0f8ff;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 30px;
+            border-right: 5px solid var(--success-color);
+        }
+        
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .chart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .chart-btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .chart-btn.active {
+            background-color: var(--accent-color);
+            color: var(--dark-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>تحليل الاستبيان: الوعي بالكورتيزون ومخاطره وعلاقته بهشاشة العظام</h1>
+            <p class="subtitle">دراسة إحصائية تحليلية مبنية على بيانات 122 مشاركًا</p>
+        </header>
+        
+        <div class="info-box">
+            <h2>معلومات عامة عن العينة</h2>
+            <p>شارك في الاستبيان 122 مشاركًا، معظمهم من الفئة العمرية الأقل من 30 سنة (94.26%)، مع تمثيل ملحوظ لطلبة الجامعات والخريجين الجدد. ما يميز العينة أن 76.23% من المشاركين يعملون في المجال الطبي أو الصحي، مما يجعلها عينة مختلطة بين خلفية طبية وغير طبية.</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">إجمالي المشاركين</div>
+                <div class="stat-value">122</div>
+                <div class="stat-label">مشارك</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">الفئة العمرية الأقل من 30 سنة</div>
+                <div class="stat-value">94.26%</div>
+                <div class="stat-label">من العينة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">العاملين في المجال الطبي</div>
+                <div class="stat-value">76.23%</div>
+                <div class="stat-label">من المشاركين</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">الذين يعرفون أن الكورتيزون يسبب هشاشة عظام</div>
+                <div class="stat-value">85.25%</div>
+                <div class="stat-label">من المشاركين</div>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <button class="chart-btn active" onclick="showChart('awareness')">الوعي بالكورتيزون</button>
+            <button class="chart-btn" onclick="showChart('sideEffects')">الأعراض الجانبية</button>
+            <button class="chart-btn" onclick="showChart('boneRelation')">العلاقة بهشاشة العظام</button>
+            <button class="chart-btn" onclick="showChart('prevention')">الإجراءات الوقائية</button>
+            <button class="chart-btn" onclick="showChart('hormonal')">العوامل الهرمونية</button>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-box">
+                <h3 class="chart-title" id="chart1-title">مفهوم الكورتيزون لدى المشاركين</h3>
+                <div class="chart-wrapper">
+                    <canvas id="awarenessChart"></canvas>
+                </div>
+                <p id="chart1-desc">الوعي العام بمفهوم الكورتيزون متوسط وغير متجانس. 68.03% عرّفوا الكورتيزون تعريفًا صحيحًا كمضاد التهاب ستيروئيدي، بينما 15.57% اعتبروه مادة طبيعية في الجسم.</p>
+            </div>
+            
+            <div class="chart-box">
+                <h3 class="chart-title" id="chart2-title">الأعراض الجانبية المعروفة للكورتيزون</h3>
+                <div class="chart-wrapper">
+                    <canvas id="columnChart"></canvas>
+                </div>
+                <p id="chart2-desc">غالبية المشاركين يدركون أن الاستخدام الطويل أو العشوائي للكورتيزون قد يسبب آثارًا جانبية خطيرة، مع ارتفاع نسبة المعرفة بهشاشة العظام كأحد الأعراض (86.07%).</p>
+            </div>
+        </div>
+        
+        <div class="key-findings">
+            <h2>النتائج الرئيسية المستخلصة من التحليل</h2>
+            
+            <div class="finding-item">
+                <span class="highlight">الوعي العام متوسط وغير متجانس</span>: نسبة معتبرة من المشاركين (68.03%) عرّفت الكورتيزون تعريفًا صحيحًا نسبيًا، ولكن نسبة غير قليلة تملك فهمًا ناقصًا أو خاطئًا.
+            </div>
+            
+            <div class="finding-item">
+                <span class="highlight">الوعي بوجود الخطر أعلى من الوعي بطبيعته</span>: غالبية المشاركين يدركون أن الاستخدام الطويل أو العشوائي للكورتيزون قد يسبب آثارًا جانبية خطيرة (85.25% يعرفون أنه يسبب هشاشة العظام)، لكن الفهم التفصيلي للعلاقة لا يزال محدودًا.
+            </div>
+            
+            <div class="finding-item">
+                <span class="highlight">فجوة معرفية في العلاقة بين الكورتيزون وهشاشة العظام</span>: نسبة جيدة من المشاركين تربط بين الاستخدام المزمن للكورتيزون وزيادة خطر هشاشة العظام، لكن عدد ملحوظ لم يكن على دراية بالآليات الفسيولوجية (كيف يؤثر على امتصاص الكالسيوم وبناء العظم).
+            </div>
+            
+            <div class="finding-item">
+                <span class="highlight">ضعف الوعي بالعوامل الهرمونية</span>: الوعي بتأثير الكورتيزون على الدورة الشهرية كان أقل مقارنة بالوعي بمخاطره العامة، كما أن عدد كبير من المشاركين لم يكن على دراية بأن اضطرابات الدورة قد تزيد من خطر هشاشة العظام.
+            </div>
+            
+            <div class="finding-item">
+                <span class="highlight">معرفة وقائية غير مكتملة</span>:
+                معرفة المشاركين وقائية في النية (94.26% سيسألون عن تأثير الكورتيزون على العظام إذا وصف لهم) لكنها ناقصة في المحتوى (39.34% لا يعرفون الجرعة اليومية الموصى بها من الكالسيوم).
+            </div>
+        </div>
+        
+        <div class="conclusion">
+            <h2>الاستنتاج العام والتوصيات</h2>
+            <p>بناءً على التحليل الإحصائي، يمكن استخلاص ما يلي:</p>
+            <ol style="padding-right: 20px; margin-top: 10px;">
+                <li>يوجد <span class="highlight">وعي عام بوجود مخاطر للكورتيزون</span>، لكنه غير عميق علميًا.</li>
+                <li>العلاقة بين الكورتيزون وهشاشة العظام <span class="highlight">معروفة جزئيًا</span>، لكنها تفتقر للفهم التفصيلي للآليات الفسيولوجية.</li>
+                <li>الخلفية الطبية ترفع مستوى الوعي (76.23% من العينة يعملون في المجال الطبي)، لكنها لا تضمن معرفة كاملة.</li>
+                <li>هناك حاجة واضحة إلى <span class="highlight">توعية صحية منظمة</span> تركز على الاستخدام الآمن وتشرح الآثار طويلة الأمد، خصوصًا على العظام والهرمونات.</li>
+            </ol>
+            <p style="margin-top: 15px; font-style: italic;">"المعرفة الصحية في هذه العينة وقائية في النية، لكنها ناقصة في المحتوى. والخطر الحقيقي لا يكمن في الجهل الكامل، بل في الثقة الجزئية المبنية على معلومات غير مكتملة."</p>
+        </div>
+        
+        <footer>
+            <p>© 2023 - دراسة إحصائية تحليلية حول الوعي بالكورتيزون ومخاطره وعلاقته بهشاشة العظام</p>
+            <p>تم تحليل بيانات 122 مشاركًا باستخدام منهجية إحصائية تحليلية</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات الرسوم البيانية
+        const chartData = {
+            awareness: {
+                title: "مفهوم الكورتيزون لدى المشاركين",
+                desc: "الوعي العام بمفهوم الكورتيزون متوسط وغير متجانس. 68.03% عرّفوا الكورتيزون تعريفًا صحيحًا كمضاد التهاب ستيروئيدي، بينما 15.57% اعتبروه مادة طبيعية في الجسم.",
+                type: 'pie',
+                labels: ['مضاد التهاب ستيروئيدي', 'مادة طبيعية في الجسم', 'لست متأكدا', 'دواء مضاد التهاب غير ستيروئيدي', 'مسكن ألم'],
+                data: [68.03, 15.57, 9.02, 6.56, 0.82],
+                backgroundColor: ['#2c5e92', '#4a8cbf', '#f0b341', '#6c757d', '#dc3545']
+            },
+            sideEffects: {
+                title: "الأعراض الجانبية المعروفة للكورتيزون",
+                desc: "غالبية المشاركين يدركون أن الاستخدام الطويل أو العشوائي للكورتيزون قد يسبب آثارًا جانبية خطيرة، مع ارتفاع نسبة المعرفة بهشاشة العظام كأحد الأعراض (86.07%).",
+                type: 'bar',
+                labels: ['هشاشة العظام', 'ارتفاع سكر الدم', 'ارتفاع ضغط الدم', 'تغييرات في المزاج', 'زيادة شهية', 'زيادة خطر العدوى', 'تأخر نمو الأطفال', 'مشاكل في العينين'],
+                data: [86.07, 68.03, 65.57, 54.1, 52.46, 46.72, 25.41, 24.59],
+                backgroundColor: '#2c5e92'
+            },
+            boneRelation: {
+                title: "الوعي بعلاقة الكورتيزون بهشاشة العظام",
+                desc: "نسبة جيدة من المشاركين تربط بين الاستخدام المزمن للكورتيزون وزيادة خطر هشاشة العظام، لكن الفهم التفصيلي للعلاقة لا يزال محدودًا.",
+                type: 'pie',
+                labels: ['نعم يعلم', 'لا أعلم', 'لا يعلم'],
+                data: [85.25, 8.2, 6.56],
+                backgroundColor: ['#2c5e92', '#f0b341', '#dc3545']
+            },
+            prevention: {
+                title: "الإجراءات الوقائية المعروفة لمستخدمي الكورتيزون",
+                desc: "معرفة المشاركين بالإجراءات الوقائية جيدة نسبيًا، حيث يعرف 80.33% أهمية تناول مكملات الكالسيوم وفيتامين د، و68.85% أهمية فحص كثافة العظام.",
+                type: 'bar',
+                labels: ['مكملات الكالسيوم وفيتامين د', 'فحص كثافة العظام', 'نظام غذائي غني بالكالسيوم', 'ممارسة الرياضة', 'خيارات أخرى'],
+                data: [80.33, 68.85, 55.74, 48.36, 19.67],
+                backgroundColor: '#4a8cbf'
+            },
+            hormonal: {
+                title: "الوعي بالعوامل الهرمونية المؤثرة على صحة العظام",
+                desc: "الوعي بتأثير الكورتيزون على الدورة الشهرية كان أقل مقارنة بالوعي بمخاطره العامة. 38.52% لا يعرفون الحالات المتعلقة بالدورة الشهرية التي تزيد خطر هشاشة العظام.",
+                type: 'pie',
+                labels: ['انقطاع الطمث المبكر', 'لا أعرف', 'انقطاع الدورة 3 أشهر', 'متلازمة المبيض متعدد الكيسات', 'الدورة المنتظمة'],
+                data: [51.64, 38.52, 29.51, 29.51, 1.64],
+                backgroundColor: ['#2c5e92', '#6c757d', '#4a8cbf', '#f0b341', '#dc3545']
+            }
+        };
+
+        // تهيئة المتغيرات
+        let awarenessChart, columnChart;
+        let currentChart1 = 'awareness';
+        let currentChart2 = 'sideEffects';
+
+        // تهيئة الرسوم البيانية عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCharts('awareness', 'sideEffects');
+            setupChartButtons();
+        });
+
+        // عرض الرسوم البيانية المحددة
+        function showChart(chartType) {
+            if (chartType === 'awareness' || chartType === 'boneRelation' || chartType === 'hormonal') {
+                renderCharts(chartType, currentChart2);
+                currentChart1 = chartType;
+            } else {
+                renderCharts(currentChart1, chartType);
+                currentChart2 = chartType;
+            }
+            
+            // تحديث أزرار التنشيط
+            document.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // عرض الرسوم البيانية
+        function renderCharts(chart1Type, chart2Type) {
+            const chart1Data = chartData[chart1Type];
+            const chart2Data = chartData[chart2Type];
+            
+            // تحديث العناوين والأوصاف
+            document.getElementById('chart1-title').textContent = chart1Data.title;
+            document.getElementById('chart1-desc').textContent = chart1Data.desc;
+            document.getElementById('chart2-title').textContent = chart2Data.title;
+            document.getElementById('chart2-desc').textContent = chart2Data.desc;
+            
+            // تدمير الرسوم البيانية الحالية إن وجدت
+            if (awarenessChart) awarenessChart.destroy();
+            if (columnChart) columnChart.destroy();
+            
+            // إنشاء الرسم البياني الأول (دائري أو عمودي)
+            const ctx1 = document.getElementById('awarenessChart').getContext('2d');
+            if (chart1Data.type === 'pie') {
+                awarenessChart = new Chart(ctx1, {
+                    type: 'pie',
+                    data: {
+                        labels: chart1Data.labels,
+                        datasets: [{
+                            data: chart1Data.data,
+                            backgroundColor: chart1Data.backgroundColor,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                rtl: true,
+                                labels: {
+                                    font: {
+                                        size: 12
+                                    },
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                awarenessChart = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: chart1Data.labels,
+                        datasets: [{
+                            label: 'النسبة المئوية',
+                            data: chart1Data.data,
+                            backgroundColor: chart1Data.backgroundColor,
+                            borderColor: '#fff',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'النسبة المئوية'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // إنشاء الرسم البياني الثاني (دائري أو عمودي)
+            const ctx2 = document.getElementById('columnChart').getContext('2d');
+            if (chart2Data.type === 'pie') {
+                columnChart = new Chart(ctx2, {
+                    type: 'pie',
+                    data: {
+                        labels: chart2Data.labels,
+                        datasets: [{
+                            data: chart2Data.data,
+                            backgroundColor: chart2Data.backgroundColor,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                rtl: true,
+                                labels: {
+                                    font: {
+                                        size: 12
+                                    },
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                columnChart = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: chart2Data.labels,
+                        datasets: [{
+                            label: 'النسبة المئوية',
+                            data: chart2Data.data,
+                            backgroundColor: chart2Data.backgroundColor,
+                            borderColor: '#fff',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'النسبة المئوية'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // إعداد أزرار التحكم بالرسوم البيانية
+        function setupChartButtons() {
+            const buttons = document.querySelectorAll('.chart-btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    buttons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
